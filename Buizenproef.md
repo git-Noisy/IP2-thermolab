@@ -28,14 +28,15 @@ from scipy.optimize import curve_fit
 
 **Namen & studentnummer**
 
--  
-- 
+-  Maarten Franken    6589618
+-  Collin van Leeuwen 6329535
+-  Teike Conijn       6799663
 
 
 **Titel van het experiment:**  Koelen van metalen buis
 
 
-**Datum:**  
+**Datum:** 02-01-2026
 
 
 **Doel van het experiment:**  
@@ -49,7 +50,7 @@ Welke vormen van warmtetransport bestaan er?
 ```
 
 ```{solution} ex-buis-1
-
+Geleiding, stroming en straling.
 ```
 In deze proef proberen we een inschatting te maken van de ordegrootte van de verschillende vormen van warmtetransport bij de koeling van een metalen buis aan lucht. 
 
@@ -98,7 +99,7 @@ Controleer bovenstaande door vergelijking [](#eq:dv1_opl) te substitueren in [](
 ```
 
 ```{solution} ex-buis-2
-
+$-\tau\dot{T}(t) = (T(0)-T_0)e^{\frac{-t}{\tau}}$
 ```
 
 We zijn hier voor het gemak uitgegaan van een $h$ die onafhankelijk is van de temperatuur. We weten echter dat warmtetransport door straling niet lineair gaat, maar als 
@@ -122,7 +123,7 @@ Laat zien dat bovenstaande geldt door eerst $(T_0+\Delta T)^4$ uit te schrijven,
 ```
 
 ```{solution} ex-buis-3
-
+$\dot{Q} \approx \epsilon * \sigma * A* 4T_0^3 * \Delta T$
 ```
 
 ```{exercise} 
@@ -131,6 +132,21 @@ Hoe groot is de fout in het warmtetransport door straling die we maken voor het 
 ```
 
 ```{solution} ex-buis-4
+We vergelijken de exacte stralingswarmtestroom met de gelineariseerde benadering:
+
+$$\dot{Q}_{s,\text{exact}} = \epsilon \sigma A \left((T_0 + \Delta T)^4 - T_0^4\right), \qquad \dot{Q}_{s,\text{ben}} = \epsilon \sigma A \cdot 4 T_0^3 \Delta T$$
+
+
+
+$$\text{relatieve fout} = \frac{\dot{Q}_{s,\text{exact}} - \dot{Q}_{s,\text{ben}}}{\dot{Q}_{s,\text{exact}}} = 1 - \frac{4 T_0^3 \Delta T}{(T_0 + \Delta T)^4 - T_0^4}$$
+
+Invullen van $T_0 = 294{,}15\text{ K}$ en $\Delta T = 30\text{ K}$ geeft:
+
+$$\frac{4 \cdot (294{,}15)^3 \cdot 30}{(324{,}15)^4 - (294{,}15)^4} \approx \frac{3{,}054 \times 10^9}{3{,}551 \times 10^9} \approx 0{,}860$$
+
+De relatieve fout bedraagt dus:
+
+$$1 - 0{,}860 = 0{,}140 \approx 14\%$$
 
 ```
 
@@ -202,6 +218,23 @@ Wat is de waarde van de warmtecapaciteit in J/K van de drie buizen die je gekoze
 ```
 
 ```{solution} ex-buis-5
+Buis 1: H = 5.20
+Buis 2: H = 10.19
+Buis 3: H = 15.24
+Binnen_Diameter: 4.68 cm
+Buiten_Diameter: 4.84 cm
+Dikte: 0.16 cm
+Materiaal: Messing
+
+A = 2 × π × l × (R + r) + 2 × π × (R² - r²)
+
+$A_1 = 157.91 cm² $
+$A_2 = 307.15 cm²$
+$A_3 = 458.19 cm²$
+
+Buis 1: $C_1 = 38{,}6\text{ J/K}$
+Buis 2: $C_2 = 76{,}4\text{ J/K}$
+Buis 3: $C_3 = 114{,}5\text{ J/K}$
 
 ```
 
@@ -224,18 +257,18 @@ Bereken nu voor de zes situaties de waarde van $h$. Deel je resultaten met de an
 De conclusie over de bijdrage van de verschillende termen aan $h$ is heel onzeker. Over de trend kan je dus dus ook niet veel meer dan steigend of dalend.
 ```
 
-**Onzekerheidsbepaling**  
 
 
+**Onafhankelijke variabele:**  
+De lengte $L$ van de buis ($L_1 = 5{,}20\text{ cm}$, $L_2 = 10{,}19\text{ cm}$ en $L_3 = 15{,}24\text{ cm}$), evenals het wel of niet plaatsen van het houten dekseltje boven op de buis.
 
-**Onafhankelijke variable:**  
-Kijk naar de drie buizen en bepaal wat voor deze serie de onafhankelijke variabele is.
-
-**Afhankelijke variable:**  
+**Afhankelijke variabele:**  
 De afhankelijke waarde die je bepaalt bij elke meting is $h$ zoals gedefinieerd in de formules hierboven.
-
-**Gecontroleerde variablen:**  
-Bepaal welke variabelen voor jouw serie gecontroleerd zijn.
+**Gecontroleerde variabelen:**  
+* Het materiaal van de buis.
+* De buitendiameter ($D = 4{,}84\text{ cm}$), binnendiameter ($d = 4{,}68\text{ cm}$) en wanddikte ($0{,}16\text{ cm}$) van de buis.
+* De verticale oriëntatie van de buis in de thermisch geïsoleerde grijparm en de positie van het thermokoppel aan de onderkant van de buis.
+* De omgevingstemperatuur van de ruimte ($T_0 = 21{,}0^\circ\text{C}$) en de verhitting vooraf met de föhn.
 
 
 **Setup (tekening of foto):**  
@@ -252,24 +285,38 @@ Bepaal welke variabelen voor jouw serie gecontroleerd zijn.
 
 **Metingen**
 
-```python jupyter={"outputs_hidden": true}
+```python
 # Measurements: Explain the names of variables provide only raw data in np.arrays!
 #Raw measurements 
+A_1 = 157.91 
+A_2 = 307.15
+A_3 = 458.19 
 
-times = np.array([ , , , , ])
-one_open_temps = np.array([ , , , , ])
-one_close_temps = np.array([ , , , , ])
-two_open_temps = np.array([ , , , , ])
-two_close_temps = np.array([ , , , , ])
-three_open_temps = np.array([ , , , , ])
-three_close_temps = np.array([ , , , , ])
 
-buitenopperlvak = 
-warmtecapaciteit = 
+times = np.array([ 0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600])
+#Begin temp: 21.0
+one_open_temps = np.array([ 66.0, 61.5, 57.2, 53.3, 49.9, 47.1, 44.6, 42.4, 40.5, 38.8, 37.4, 36.0, 35.0, 33.9, 32.9, 32.3, 31.5, 30.8, 30.2, 29.7, 29.1])
+one_close_temps = np.array([ 62.0, 58.6, 55.3, 52.3, 49.7, 47.2, 45.2, 43.5, 41.8, 40.6, 39.2, 37.9, 36.9, 35.9, 35.0, 34.1, 33.5, 32.8, 32.1, 31.4, 30.7])
 
-# fit tau
+two_open_temps = np.array([ 61.0, 59.6, 57.8, 55.2, 53.0, 48.4, 46.3, 44.2, 41.0, 39.1, 37.3, 36.6, 35.4, 34.7, 33.8, 33.0, 32.3, 31.7, 31.1, 30.5, 30.2])
+two_close_temps = np.array([70.0, 66.9, 63.6, 60.9, 58.5, 56.5, 54.6, 52.5, 51.1, 49.9, 48.3, 46.7, 45.3, 44.1, 42.7, 41.6, 41.1, 40.5, 39.6, 38.3, 37.5])
 
-h_one_open = (warmtecapaciteit) / (tau_exp * buitenoppervlak)
+three_open_temps = np.array([60.0, 57.0, 54.1, 51.4, 49.0, 46.6, 44.8, 43.1, 41.4, 40.2, 38.7, 37.9, 36.9, 36.0, 35.1, 34.4, 33.8, 33.1, 32.5, 32.0, 31.7])
+three_close_temps = np.array([60.0, 58.5, 56.9, 55.1, 53.3, 51.4, 49.8, 48.4, 46.9, 45.6, 44.4, 43.3, 42.3, 41.3, 40.4, 39.4, 38.6, 37.9, 37.1, 36.2, 35.8])
+
+A_1 = 157.91e-4
+A_2 = 307.15e-4
+A_3 = 458.19e-4
+
+
+
+warmtecapaciteit_1 = 3.8e2 * 101.5e-3
+warmtecapaciteit_2 = 3.8e2 * 201.0e-3
+warmtecapaciteit_3 = 3.8e2 * 301.3e-3
+
+```
+
+```python
 
 ```
 
@@ -282,13 +329,242 @@ h_one_open = (warmtecapaciteit) / (tau_exp * buitenoppervlak)
 
 
 
-```python jupyter={"outputs_hidden": true}
+```python
+#Plotten
+dT_one_open = one_open_temps - 21
+dT_one_close = one_close_temps - 21
+dT_two_open = two_open_temps - 21
+dT_two_close = two_close_temps - 21
+dT_three_open = three_open_temps - 21
+dT_three_close = three_close_temps - 21
+
+
+plt.figure()
+plt.plot(times, dT_one_open, "k-")
+plt.plot(times, dT_one_close, "b-")
+plt.show()
+
+
+plt.figure()
+plt.plot(times, dT_two_open, "k-")
+plt.plot(times, dT_two_close, "b-")
+plt.show()
+
+
+plt.figure()
+plt.plot(times, dT_three_open, "k-")
+plt.plot(times, dT_three_close, "b-")
+plt.show()
+```
+
+```python
+#fitten
+
+def exp_decay(t, dT0, tau):
+    return dT0 * np.exp(-t / tau)
+
+x_range = np.arange(0,600, 0.01)
+
+
+popt1, pcov1 = curve_fit(exp_decay, times, dT_one_open, p0=[dT_one_open[0], 100.0])
+dT0_fit1, tau_fit1 = popt1
+tau_err1 = np.sqrt(np.diag(pcov1))[1]
+
+
+
+plt.figure()
+plt.plot(times, dT_one_open, "k.", label="Meting 1 (open)")
+plt.plot(x_range, exp_decay(x_range, *popt1), "b-", label="Exponentiële fit")
+plt.xlabel("Tijd t (s)")
+plt.ylabel("Temperatuurverschil ΔT (K)")
+plt.legend()
+plt.show()
+
+print(tau_fit1)
+
+#meting 1 closed
+popt_close1, pcov_close1 = curve_fit(
+    exp_decay, times, dT_one_close, p0=[dT_one_close[0], 100.0])
+dT0_fit1_close, tau_fit1_close = popt_close1
+tau_err1_close = np.sqrt(np.diag(pcov_close1))[1]
+
+plt.figure()
+plt.plot(times, dT_one_close, "k.", label="Meting 1 (gesloten)")
+plt.plot(x_range, exp_decay(x_range, *popt_close1), "r-", label="Exponentiële fit")
+plt.xlabel("Tijd t (s)")
+plt.ylabel("Temperatuurverschil ΔT (K)")
+plt.legend()
+plt.show()
+
+print(tau_fit1_close)
+
+# Meting 2 open
+popt2, pcov2 = curve_fit(exp_decay, times, dT_two_open, p0=[dT_two_open[0], 100.0])
+dT0_fit2, tau_fit2 = popt2
+tau_err2 = np.sqrt(np.diag(pcov2))[1]
+
+plt.figure()
+plt.plot(times, dT_two_open, "k.", label="Meting 2 (open)")
+plt.plot(x_range, exp_decay(x_range, *popt2), "b-", label="Exponentiële fit")
+plt.xlabel("Tijd t (s)")
+plt.ylabel("Temperatuurverschil ΔT (K)")
+plt.legend()
+plt.show()
+
+print(tau_fit2)
+
+# Meting 2 closed
+popt_close2, pcov_close2 = curve_fit(
+    exp_decay, times, dT_two_close, p0=[dT_two_close[0], 100.0]
+)
+dT0_fit2_close, tau_fit2_close = popt_close2
+tau_err2_close = np.sqrt(np.diag(pcov_close2))[1]
+
+plt.figure()
+plt.plot(times, dT_two_close, "k.", label="Meting 2 (gesloten)")
+plt.plot(x_range, exp_decay(x_range, *popt_close2), "r-", label="Exponentiële fit")
+plt.xlabel("Tijd t (s)")
+plt.ylabel("Temperatuurverschil ΔT (K)")
+plt.legend()
+plt.show()
+
+print(tau_fit2_close)
+
+# Meting 3 open
+popt3, pcov3 = curve_fit(exp_decay, times, dT_three_open, p0=[dT_three_open[0], 100.0])
+dT0_fit3, tau_fit3 = popt3
+tau_err3 = np.sqrt(np.diag(pcov3))[1]
+
+plt.figure()
+plt.plot(times, dT_three_open, "k.", label="Meting 3 (open)")
+plt.plot(x_range, exp_decay(x_range, *popt3), "b-", label="Exponentiële fit")
+plt.xlabel("Tijd t (s)")
+plt.ylabel("Temperatuurverschil ΔT (K)")
+plt.legend()
+plt.show()
+
+print(tau_fit3)
+
+# Meting 3 closed
+popt_close3, pcov_close3 = curve_fit(
+    exp_decay, times, dT_three_close, p0=[dT_three_close[0], 100.0]
+)
+dT0_fit3_close, tau_fit3_close = popt_close3
+tau_err3_close = np.sqrt(np.diag(pcov_close3))[1]
+
+plt.figure()
+plt.plot(times, dT_three_close, "k.", label="Meting 3 (gesloten)")
+plt.plot(x_range, exp_decay(x_range, *popt_close3), "r-", label="Exponentiële fit")
+plt.xlabel("Tijd t (s)")
+plt.ylabel("Temperatuurverschil ΔT (K)")
+plt.legend()
+plt.show()
+
+print(tau_fit3_close)
 
 ```
 
+```python
+#h's berekenen
+
+h_one_open = (warmtecapaciteit_1) / (tau_fit1 * A_1)
+h_one_close = (warmtecapaciteit_1) / (tau_fit1_close * A_1)
+
+print(h_one_open)
+print(h_one_close)
+
+h_two_open = (warmtecapaciteit_2) / (tau_fit2 * A_2)
+h_two_close = (warmtecapaciteit_2) / (tau_fit2_close * A_2)
+
+print(h_two_open)
+print(h_two_close)
+
+h_three_open = (warmtecapaciteit_3) / (tau_fit3 * A_3)
+h_three_close = (warmtecapaciteit_3) / (tau_fit3_close * A_3)
+
+print(h_three_open)
+print(h_three_close)
+
+
+```
+
+```python
+#onzekerheden berekenen
+sigma_schuifmaat = 0.05e-3
+sigma_m = 0.05e-3
+L_1 = 5.20e-2
+L_2 = 10.19e-2
+L_3 = 15.24e-2
+D = 4.84e-2
+d = 4.68e-2
+
+c_messing = 3.8e2
+
+
+def sigma_A_hoogte(D, d, L, sigma=sigma_schuifmaat):
+    dA_dD = np.pi * L + np.pi * D
+    dA_dd = np.pi * L - np.pi * d
+    dA_dL = np.pi * (D + d)
+    return np.sqrt(
+        (dA_dD * sigma) ** 2 + (dA_dd * sigma) ** 2 + (dA_dL * sigma) ** 2
+    )
+
+
+sigma_A_1 = sigma_A_hoogte(D, d, L_1)
+sigma_A_2 = sigma_A_hoogte(D, d, L_2)
+sigma_A_3 = sigma_A_hoogte(D, d, L_3)
+
+
+u_C1 = c_messing * sigma_m
+u_C2 = c_messing * sigma_m
+u_C3 = c_messing * sigma_m
+
+
+
+def u_h(h_val, C_val, u_C, tau_val, u_tau, A_val, u_A):
+    return h_val * np.sqrt(
+        (u_C / C_val) ** 2 + (u_tau / tau_val) ** 2 + (u_A / A_val) ** 2
+    )
+
+
+# Buis 1 
+u_h_one_open = u_h(h_one_open, warmtecapaciteit_1, u_C1, tau_fit1, tau_err1, A_1, sigma_A_1)
+
+u_h_one_close = u_h(h_one_close, warmtecapaciteit_1, u_C1, tau_fit1_close, tau_err1_close, A_1, sigma_A_1)
+    
+# Buis 2 
+u_h_two_open = u_h(h_two_open, warmtecapaciteit_2, u_C2, tau_fit2, tau_err2, A_2, sigma_A_2)
+
+u_h_two_close = u_h(h_two_close, warmtecapaciteit_2, u_C2, tau_fit2_close, tau_err2_close, A_2, sigma_A_2,)
+
+# Buis 3 
+u_h_three_open = u_h(h_three_open, warmtecapaciteit_3, u_C3, tau_fit3, tau_err3, A_3, sigma_A_3)
+
+u_h_three_close = u_h(h_three_close, warmtecapaciteit_3, u_C3, tau_fit3_close, tau_err3_close, A_3, sigma_A_3,)
+
+print(f"u_C = {u_C1:.4f} J/K")
+print(f"h_one_open   = {h_one_open:.2f} ± {u_h_one_open:.2f} W/(m^2 K)")
+print(f"h_one_close  = {h_one_close:.2f} ± {u_h_one_close:.2f} W/(m^2 K)")
+print(f"h_two_open   = {h_two_open:.2f} ± {u_h_two_open:.2f} W/(m^2 K)")
+print(f"h_two_close  = {h_two_close:.2f} ± {u_h_two_close:.2f} W/(m^2 K)")
+print(f"h_three_open = {h_three_open:.2f} ± {u_h_three_open:.2f} W/(m^2 K)")
+print(f"h_three_close = {h_three_close:.2f} ± {u_h_three_close:.2f} W/(m^2 K)")
+
+
+
+```
+
+<!-- #region -->
 ## Conclusie
+Uit de exponentiële fits van de afkoelcurves volgen de volgende waarden voor de warmteoverdrachtscoëfficiënt $h$:
+* **Buis 1 ($L_1 = 5.20\text{ cm}$):** $h_{\text{open}} = (7.67 \pm 0.17)\text{ W/(m}^2\text{K)}$ en $h_{\text{gesloten}} = (6.14 \pm 0.12)\text{ W/(m}^2\text{K)}$
+* **Buis 2 ($L_2 = 10.19\text{ cm}$):** $h_{\text{open}} = (6.98 \pm 0.20)\text{ W/(m}^2\text{K)}$ en $h_{\text{gesloten}} = (4.57 \pm 0.07)\text{ W/(m}^2\text{K)}$
+* **Buis 3 ($L_3 = 15.24\text{ cm}$):** $h_{\text{open}} = (5.89 \pm 0.14)\text{ W/(m}^2\text{K)}$ en $h_{\text{gesloten}} = (4.20 \pm 0.03)\text{ W/(m}^2\text{K)}$
 
 
+Uit deze gevonden waarden is mooi te zien dat naarmate de lengte van de buis toeneemt $h$ kleiner zal worden. Daarnaast heeft het toevoegen van een deksel het effect dat de luchtstroom aan de bovenkant van de buis bloeert en daarmee isoleert, hierdoor koelt de buis minder snel af.
+
+<!-- #endregion -->
 
 ## Andere notities, opmerkingen, verklaringen, ideeen etc
 
@@ -297,7 +573,3 @@ h_one_open = (warmtecapaciteit) / (tau_exp * buitenoppervlak)
 
 
 Klaar? Lever de markdown file in.
-
-```python
-
-```
