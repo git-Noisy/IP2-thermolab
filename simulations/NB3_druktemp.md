@@ -221,9 +221,11 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
+k = 1.380649e-23
+
 def temperature(particles) -> float:
     temp = 0.0 
-    ### YOUR CODE HERE ###
+    temp = (1/2*k)*m*(v**2)
     return temp
 ```
 
@@ -247,12 +249,14 @@ for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
     ### YOUR CODE HERE ###
+    temperatures = temperature(particles)
 
 plt.figure()
 plt.xlabel('Time')
 plt.ylabel('Temperature')
 # plotten van tijd tegen temperatuur
 ### YOUR CODE HERE ###
+plt.plot(times,temperatures)
 plt.show()
 ```
 
