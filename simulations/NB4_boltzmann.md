@@ -32,8 +32,10 @@ BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
 N = 40                         # Aantal deeltjes
 V_0 = 1                        # Startsnelheid van deeltjes
 RADIUS = 0.3                   # Straal van moleculen
-DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
-```
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen  
+
+
+
 
 Dan maken we weer gebruik van de klasse voor het deeltje:
 
@@ -76,7 +78,8 @@ def particle_collision(p1: ParticleClass, p2: ParticleClass):
     # Botsing oplossen volgens elastische botsing in 2D
     p1.v -= 2 * m2 / (m1 + m2) * dot_product / distance_squared * delta_r
     p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
-```
+  
+
 
 En we laten de deeltjes met de wanden botsen, zodat er sprake is van een druk en een temperatuur in een gesloten volume.
 
@@ -89,7 +92,8 @@ def box_collision(particle: ParticleClass):
     if abs(particle.r[1]) + particle.R > BOX_SIZE_0/2: 
         particle.v[1] = -particle.v[1]     
         particle.r[1] = np.sign(particle.r[1]) * (BOX_SIZE_0/2 - particle.R) 
-```
+```  
+
 
 ## Functies aan een lijst van deeltjes
 
@@ -157,18 +161,23 @@ Dit beginsel is heel belangrijk voor de thermodynamica en stelt dat de energie i
 ```{exercise} 
 :label: ex-boltzmann-1
 Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes een beginsnelheid `V_0` volledig in de verticale richting geeft. Laat de regel `particles.clear()` staan. Deze zorgt ervoor dat je de lijst eerst leegmaakt als je een nieuwe beginsituatie wilt creëren en de variabele al eerder is aangemaakt. 
-```
+```  
+
+
 
 ```python tags=["NB4_uniform_particles"]
 # jouw antwoord
-
+  
 def create_uniform_particles(particles):
-    """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
+  
     particles.clear()
-    ### YOUR CODE HERE ###
+    for _ in range(N):
+        vx = 0.0
+        vy = V_0
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+
 ```
-
-
 ```{exercise}
 :label: ex-boltzmann-2
 Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in de $x-$ en de $y-$richting als functie van tijd. Neem zoveel tijdstappen als dat er in principe nodig zijn om de deeltjes twee keer de lengte van het volume af te laten leggen. 
@@ -177,12 +186,30 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
 
-#def calculate_num_steps():
-#    return ...
+particles = []
+create_uniform_particles(particles)
 
-### YOUR CODE HERE ###
+total_time = 2 * BOX_SIZE_0 / V_0
+n_steps = int(total_time / DT)
+
+tijd = np.arange(n_steps) * DT
+E_kin_x = np.zeros(n_steps)
+E_kin_y = np.zeros(n_steps)
+
+for step in range(n_steps):
+    take_time_step(particles)
+    E_kin_x[step] = sum(0.5 * p.m * p.v[0]**2 for p in particles)
+    E_kin_y[step] = sum(0.5 * p.m * p.v[1]**2 for p in particles)
+
+plt.figure()
+plt.plot(tijd, E_kin_x, label='$E_{k,x}$')
+plt.plot(tijd, E_kin_y, label='$E_{k,y}$')
+plt.xlabel('tijd')
+plt.ylabel('kinetische energie')
+plt.legend()
+plt.show()
+
 ```
-
 <!-- #region tags=[] -->
 Aan het resultaat van je simulatie kan je zien dat de deeltjes zich inderdaad gedragen volgens equipartitiebeginsel. Afwijkingen van het gemiddelde zijn het gevolg van de statistiek en worden voor grotere aantallen deeltjes relatief kleiner. 
 <!-- #endregion -->
@@ -369,8 +396,21 @@ for i in range(5000):
 
 norm_counts = tot_counts / 20
 
+
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return 2 * a * v * np.exp(-a * v**2)
+
+v_centers = 0.5 * (bins[:-1] + bins[1:])
+popt, pcov = curve_fit(maxwell2d, v_centers, norm_counts, p0=[1.0], bounds=(1e-6, np.inf))
+a_fit = popt[0]
+
+T_fit = 1 / (2 * a_fit)
+print(f"a_fit = {a_fit:.3f}, T_fit = {T_fit:.3f}")
+
+v_plot = np.linspace(0, bins[-1], 200)
+plt.plot(v_plot, maxwell2d(v_plot, a_fit), 'r-', linewidth=2, label=f'Fit (T = {T_fit:.3f})')
+plt.legend()
+plt.show()
 ```
 
 ```{exercise}
