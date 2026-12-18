@@ -35,7 +35,7 @@ from matplotlib.animation import FuncAnimation
 
 BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
 N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
+V_0 = 412                      # Startsnelheid van deeltjes
 RADIUS = 0.3                   # Straal van moleculen
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
 ```
@@ -116,7 +116,7 @@ def create_particles(particles):
         vx = np.random.uniform(-V_0, V_0)
         vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
-        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+        particles.append(ParticleClass(m=28.97e-3 / 6.022e23, v=[vx, vy], r=pos, R=RADIUS))
 
 # note dat deze handle_collisions functie anders is dan we gedaan in brownian motion
 # controleer zelf welke van de twee functies sneller is (wat, zoals gezegd, sterk afhangt van het aantal deeltjes!)
@@ -224,9 +224,9 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 k = 1.380649e-23
 
 def temperature(particles) -> float:
-    temp = 0.0 
-    temp = (1/2*k)*m*(v**2)
-    return temp
+    total_kinetic_energy = sum(p.kin_energy for p in particles)
+    mean_kinetic_energy = total_kinetic_energy / len(particles)
+    return mean_kinetic_energy / k
 ```
 
 <!-- #region tags=[] -->
@@ -242,18 +242,18 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 
 particles = []
 temperatures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
+times = np.arange(1,101)*DT
 
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
     ### YOUR CODE HERE ###
-    temperatures = temperature(particles)
+    temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel(r'Tijd $t$ [s]')
+plt.ylabel(r'Temperatuur $T$ [K]')
 # plotten van tijd tegen temperatuur
 ### YOUR CODE HERE ###
 plt.plot(times,temperatures)
@@ -347,11 +347,20 @@ Wat zou je als verklaring hiervoor geven?
 <!-- #endregion -->
 
 ```python tags=["NB3_plot_pres"]
+
 particles = []
+pressure = 0.0
+impulse_outward = 0.0
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
 ### YOUR CODE HERE ###
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    # vastleggen van temperatuur per tijdstap
+    ### YOUR CODE HERE ###
+    pressures[i] = pressure
 
 plt.figure()
 plt.xlabel('Time [step]')
@@ -360,6 +369,7 @@ plt.ylabel('Pressure [a.u.]')
 plt.plot(times, pressures, '-r')
 
 plt.show()
+
 
 ```
 
@@ -378,11 +388,6 @@ Klaar?
 Zet je initiële waarden weer terug.
 ```
 <!-- #endregion -->
-
-```python tags=[]
-### YOUR CODE HERE ###
-
-```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
 Fysisch is daar geen echte reden voor, maar ook meetinstrumenten in het laboratorium bepalen hun meetwaarde gedurende een tijdsinterval om hun ruis te verlagen. 
@@ -412,7 +417,7 @@ def handle_walls(particles):
     for p in particles:
         left_right_collision(p)
         top_down_collision(p)    
-    alpha = 0.1
+    alpha = 0.01
     pressure = alpha * impulse_outward / (4 * BOX_SIZE_0 * DT) + (1-alpha) * pressure # omtrek volume is oppervlak (2D sim)
 ```
 
@@ -421,15 +426,31 @@ Kopieer nu je code voor de simulatie waarin je de druk als functie van de tijd h
 ```
 
 ```python
+
 particles = []
+#de volgende twee zijn nodig omdat de handle wallls anders verder gaat met de vorige presure
+pressure = 0.0
+impulse_outward = 0.0
 N_steps = 500 
 pressures = np.zeros(N_steps, dtype=float)
 
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
+for i in range(N_steps):
+    take_time_step(particles)
+    # vastleggen van temperatuur per tijdstap
+    ### YOUR CODE HERE ###
+    pressures[i] = pressure
 
-### YOUR CODE HERE ###
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
 
 ```
 
@@ -441,7 +462,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+In de simulatie komt de druk veel lager uit vanwege verschillende redenen, de voornaamste reden is dat het aantal deeltjes ($N=40$) veel te klein is in verhouding tot de boxgrootte. Bij $10\text{ bar}$ en $297\text{ K}$ heeft lucht een dichtheid van $\approx 2{,}4 \cdot 10^{26}\text{ deeltjes/m}^3$, terwijl de simulatie maar $40$ deeltjes in $100$ vierkante eenheden telt. Daarnaast is de simulatie 2D: de berekende druk is kracht per lengtemaat ($\text{N/m}$), niet kracht per oppervlakte ($\text{Pa}$), zodat er eerst een dikte aan moet worden toegevoegd om te kunnen vergelijken met druk in bar.
 ```
 
 
@@ -453,7 +474,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Deze naam is logisch omdat de druk elke stap wordt bijgewerkt met gewichten $\alpha$ en $(1 - \alpha)$ die samen $1$ zijn (*gemiddelde*). Omdat oude waarden telkens opnieuw met $(1 - \alpha)$ worden vermenigvuldigd, neemt hun invloed *exponentieel* af, precies zoals je ziet aan de kromme opbouw en het verval in de grafieken.
 ```
 
 
@@ -483,8 +504,22 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+# Theoretische 2D-druk volgens vergelijking (7)
+m = particles[0].m
+A = BOX_SIZE_0**2
+v2_mean = np.mean([np.dot(p.v, p.v) for p in particles])
+P_theorie = (m * len(particles) / A) * (v2_mean / 2)
+
+# Gemiddelde gesimuleerde druk (tweede helft, dus na de opwarmfase)
+P_sim = np.mean(pressures[len(pressures)//2:])
+
+print(f"Theoretische druk (2D ideaal gas): {P_theorie:.3e}")
+print(f"Gesimuleerde druk (gemiddeld):     {P_sim:.3e}")
+print(f"Verhouding sim / theorie:          {P_sim / P_theorie:.2f}")
 ```
+
+De gesimuleerde druk komt qua ordegrootte overeen met de theorie, maar ligt een factor $1{,}34$ hoger ($2{,}184 \times 10^{-21}$ tegenover $1{,}633 \times 10^{-21}$). Dit komt niet door een fout in de code, maar doordat de deeltjes een straal hebben ($R = 0{,}3$) en dus ruimte innemen, waardoor ze vaker tegen de wanden botsen dan puntdeeltjes. Daarnaast stuiteren hun middelpunten binnen een iets kleinere doos (zijde $9{,}4$ in plaats van $10$), terwijl de code nog met een zijde van $10$ rekent.
+
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
 
@@ -497,7 +532,12 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+
+In 3D nemen we een kubus met ribbe $l$ en volume $V = l^3$, zodat de druk de kracht per wandoppervlak $l^2$ is. Met $\Delta t = 2l / v_{x,i}$ tussen twee botsingen geeft sommeren over alle $N$ deeltjes:
+$$\langle P \rangle = \sum_{i=1}^{N} \frac{2mv_{x,i}}{l^2 (2l / v_{x,i})} = \frac{m}{l^3} \sum_{i=1}^{N} v_{x,i}^2 = \frac{mN}{V} \langle v_x^2 \rangle$$
+Omdat er geen voorkeursrichting is, geldt $\langle v_x^2 \rangle = \langle v_y^2 \rangle = \langle v_z^2 \rangle = \frac{1}{3}\langle v^2 \rangle$, en dus:
+$$\langle P \rangle = \frac{mN}{3V} \langle v^2 \rangle \implies PV = \frac{2}{3} N \left\langle \frac{1}{2} m v^2 \right\rangle$$
+Stel je dit gelijk aan de ideale gaswet $PV = NkT$ (of $PV = nRT$ met $n = N/N_A$), dan volgt dat $\langle \frac{1}{2} m v^2 \rangle = \frac{3}{2} kT$. De macroscopische constanten hangen dus via $k = \frac{m\langle v^2 \rangle}{3T}$ en $R = N_A k$ direct samen met de microscopische deeltjesbeweging.
 ```
 
 
